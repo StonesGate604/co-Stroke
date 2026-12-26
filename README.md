@@ -90,7 +90,7 @@ This repository currently contains a working research prototype, not a completed
 | --- | --- | --- |
 | Browser drawing interface | Implemented | Pointer input, pen, eraser, preview, undo, and clear |
 | Stroke timeline | Implemented | Step icons, playback, pause, reset, click/drag seeking, horizontal scrolling |
-| Edit-after-rewind | Implemented | New human or AI work truncates strokes after the selected point |
+| Edit-after-rewind | Implemented | New human or AI work replaces strokes after the selected point; the replaced version can be restored until the page is closed |
 | Provenance display | Implemented | Human and AI strokes use different colors and author metadata |
 | JSON loading | Partially implemented | **Load** currently loads the bundled `simple-house.json` example, not an arbitrary file picker |
 | JSON export | Implemented | Downloads the current session as formatted `co-stroke.json` v0.1 data |
@@ -154,7 +154,7 @@ The prototype therefore supports revision but does not yet preserve `C -> D` as 
 - default pen width: `4 px`;
 - eraser width: `10 px`;
 - the sequence panel reports title, category, current step, and current stroke author;
-- timeline icons distinguish pen, eraser, AI, and future robot-authored steps.
+- timeline thumbnails show each stroke in place, with a colored edge and icon for AI steps.
 
 ### AI-rollout guardrail
 
@@ -178,16 +178,18 @@ The UI counts consecutive AI-authored strokes at the end of the visible history.
 - one step per stroke;
 - automatic playback at approximately one stroke every `420 ms`;
 - pause and reset controls;
-- click a timeline icon to seek directly to that stroke;
+- click a timeline thumbnail to seek directly to that stroke;
 - drag or click the timeline track to seek to the nearest step;
 - horizontal scrolling for long sequences;
-- active-step cursor and author/tool icons.
+- a thumbnail of each stroke over the earlier drawing, with later steps dimmed after a rewind;
+- a notice before later strokes are replaced, and **Restore** to bring back the previous version.
 
 ### Session operations
 
 - load the bundled house example;
 - export the complete current drawing as JSON;
-- undo the latest stored stroke;
+- undo the stroke at the current step, keeping any later strokes;
+- restore after undo, clear, load, or replacing later strokes;
 - clear and return to a new empty cat session;
 - edit at an earlier timeline step;
 - continue with either a human or AI stroke.
@@ -237,7 +239,8 @@ The UI counts consecutive AI-authored strokes at the end of the visible history.
 | `src/app.js` | Shared state, control bindings, human/AI turns, export, undo, and rollout guardrail |
 | `src/drawing-input.js` | Pointer capture, normalized coordinates, timing/pressure, preview, and point compaction |
 | `src/timeline-player.js` | Playback, seeking, Canvas 2D rendering, and stroke-by-stroke change events |
-| `src/timeline-view.js` | Timeline icons, scrolling, scrubbing, active cursor, and provenance display |
+| `src/timeline-view.js` | Timeline thumbnails, scrolling, scrubbing, active step, and provenance display |
+| `src/edit-history.js` | Undo at the current step, edits after a rewind, and restorable versions |
 | `src/stroke-format.js` | Drawing/stroke construction, legacy normalization, validation, trimming, and serialization |
 | `src/ai-adapter.js` | Local/remote HTTP adapter, connection settings, response validation, and timeouts |
 | `src/styles.css` | Layout and visual design |
@@ -352,7 +355,8 @@ Use `--device cpu` if CUDA is unavailable. CPU inference is supported but may be
 | --- | --- |
 | **Load** | Loads `data/examples/simple-house.json` |
 | **Export** | Downloads `<drawing-title>.json` |
-| **Undo** | Removes the latest stored stroke |
+| **Undo** | Removes the stroke at the current step and keeps later ones |
+| **Restore** | Brings back the version before the last undo, clear, load, or replacement |
 | **Clear** | Starts a fresh empty session with category `cat` |
 | **Pen** | Creates a human-authored black pen stroke |
 | **Eraser** | Creates an eraser stroke that removes rendered pixels |
