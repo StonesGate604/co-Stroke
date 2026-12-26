@@ -52,6 +52,11 @@
       <div class="section-title">AI Continuation</div>
       <button class="action-btn" id="aiStepButton"><i data-lucide="sparkles"></i> AI Continue</button>
       <div class="context-stat" id="contextStat" role="status" aria-live="polite">Checking AI connection…</div>
+      <div class="avoid-panel" id="avoidSection" hidden>
+        <div class="avoid-title">Undone AI strokes</div>
+        <div class="avoid-list" id="avoidList"></div>
+        <div class="hint-text">AI keeps clear of strokes marked Avoiding. Select one to switch it.</div>
+      </div>
       <div class="hint-text">Your strokes take priority. Add a stroke to guide the next AI contribution.</div>
     </section>
   </aside>

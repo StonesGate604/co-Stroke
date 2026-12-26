@@ -191,6 +191,7 @@ The UI counts consecutive AI-authored strokes at the end of the visible history.
 - undo the stroke at the current step, keeping any later strokes;
 - restore after undo, clear, load, or replacing later strokes;
 - clear and return to a new empty cat session;
+- see which undone AI strokes the AI is avoiding, and allow any of them again;
 - edit at an earlier timeline step;
 - continue with either a human or AI stroke.
 
@@ -410,6 +411,15 @@ The browser sends the complete drawing plus the selected timeline boundary:
 }
 ```
 
+The browser also sends `avoidStrokes`, the AI strokes the user has undone and not
+allowed again, as `[{ "id": "...", "points": [{ "x": 0.2, "y": 0.3 }] }]`. A service
+that supports it returns a clearly different stroke and reports
+`context.avoidance` (`requested`, `rejectedCandidates`, `nearestDistance`,
+`satisfied`). The interface tells the user when a service omits this or reports
+`satisfied: false`, so another AI service can be used behind the same request.
+The v4/v4.1 runtimes drop candidates within 0.08 mean point distance of an
+avoided stroke and sample up to three more rounds if none remain.
+
 The server considers only `drawing.strokes[:currentStep]`, samples a continuation, and returns append-ready co-Stroke objects plus model and context metadata. Optional `options.seed` seeds Python and PyTorch before sampling. When omitted, the service chooses a random seed.
 
 The v4.1 response includes context fields such as:
@@ -495,6 +505,16 @@ Required drawing fields are `version`, `id`, `title`, `canvas`, and `strokes`. T
   "metadata": { "insertedAtStep": 0 }
 }
 ```
+
+### Session log
+
+An exported file also contains `avoidedStrokeIds` and `sessionLog`, an ordered
+list of what happened in the page: `stroke`, `ai-request`, `ai-error`,
+`ai-discarded`, `undo`, `replace`, `restore`, `seek`, `avoid`, `allow`, `load`,
+`clear`, and `export`. `t` is milliseconds since the page opened. `stroke` events
+hold the full stroke, so undone and replaced strokes can be reconstructed. The
+log is kept in memory, is never uploaded, and is lost when the page closes
+without an export.
 
 Author types supported by the schema are `human`, `ai`, `dataset`, and `robot`. Tools supported in v0.1 are `pen` and `eraser`.
 

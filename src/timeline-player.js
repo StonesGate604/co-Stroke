@@ -5,6 +5,7 @@
     this.drawing = null;
     this.step = 0;
     this.timer = null;
+    this.ghosts = [];
     this.onChange = () => {};
     this.clear();
   }
@@ -62,7 +63,15 @@
     this.clear();
     if (!this.drawing) return;
     this.drawing.strokes.slice(0, this.step).forEach((stroke) => this.drawStroke(stroke));
+    this.ghosts.forEach((stroke) => drawStroke(this.ctx, stroke, { opacity: 0.45, dash: [2, 10] }));
     if (extraStroke) this.drawStroke(extraStroke);
+  }
+
+  // Ghosts are strokes shown for reference that are not part of the drawing.
+  showGhosts(strokes) {
+    if (!strokes.length && !this.ghosts.length) return;
+    this.ghosts = strokes;
+    this.render();
   }
 
   clear() {
@@ -90,14 +99,17 @@
 export function drawStroke(ctx, stroke, {
   color = stroke.style.color,
   width = stroke.style.width,
-  operation = stroke.tool === "eraser" ? "destination-out" : "source-over"
+  operation = stroke.tool === "eraser" ? "destination-out" : "source-over",
+  opacity = stroke.style.opacity ?? 1,
+  dash = []
 } = {}) {
   const { canvas } = ctx;
   const points = stroke.points;
   if (!points || points.length < 2) return;
 
   ctx.save();
-  ctx.globalAlpha = stroke.style.opacity ?? 1;
+  ctx.globalAlpha = opacity;
+  ctx.setLineDash(dash);
   ctx.globalCompositeOperation = operation;
   ctx.strokeStyle = color;
   ctx.lineWidth = width;

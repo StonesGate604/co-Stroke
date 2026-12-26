@@ -79,6 +79,11 @@ V4_CONTEXT_POLICY = "stroke-relational-human-priority-v4.0.1"
 V41_CONTEXT_POLICY = "stroke-multimodal-human-priority-v4.1"
 V4_SAMPLING_POLICY = "stroke-shape-quality-v1"
 V4_CANDIDATES = 16
+# Mean symmetric point distance, in square model space, below which a candidate
+# counts as the same idea as a stroke the user has undone.
+AVOID_DISTANCE = 0.08
+AVOID_MAX_STROKES = 24
+AVOID_EXTRA_ROUNDS = 3
 
 
 class StrokeTransformerRuntime:
@@ -342,6 +347,7 @@ class StrokeRelationalV4Runtime:
     """Runtime for the stroke-level relational completion model v4."""
 
     sampling_policy = V4_SAMPLING_POLICY
+    supports_avoid_strokes = True
 
     def __init__(self, checkpoint: dict[str, Any], checkpoint_path: Path, device_name: str) -> None:
         checkpoint_config = checkpoint.get("config", {})
@@ -403,6 +409,7 @@ class StrokeRelationalV4Runtime:
         max_strokes: int,
         max_points_per_stroke: int,
         style: dict[str, Any] | None,
+        avoid_strokes: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         del max_strokes  # V4 intentionally contributes one complete stroke per turn.
         visible_strokes = drawing.get("strokes", [])[:current_step]
@@ -429,8 +436,18 @@ class StrokeRelationalV4Runtime:
             None,
         )
         candidate_count = max(8, min(V4_CANDIDATES, max(1, steps // 4)))
+        avoided = make_avoid_targets(
+            avoid_strokes, canvas_width=canvas_width, canvas_height=canvas_height,
+        )
         candidates: list[dict[str, Any]] = []
-        for _ in range(candidate_count):
+        for index in range(candidate_count * (1 + AVOID_EXTRA_ROUNDS)):
+            # Later rounds run only when every candidate so far was too close to
+            # a stroke the user has undone.
+            if index % candidate_count == 0 and index and (
+                avoided is None
+                or any(c["avoidDistance"] > AVOID_DISTANCE for c in candidates)
+            ):
+                break
             tensor, confidence = self.sample_candidate(
                 model_inputs,
                 temperature=temperature,
@@ -450,10 +467,14 @@ class StrokeRelationalV4Runtime:
             candidates.append({
                 "points": points,
                 "confidence": confidence,
+                "avoidDistance": avoid_distance(tensor[0], avoided),
                 **metrics,
             })
 
-        best = rank_v4_candidates(candidates)
+        allowed = [c for c in candidates if c["avoidDistance"] > AVOID_DISTANCE]
+        best = rank_v4_candidates(allowed) if allowed else max(
+            rank_all_v4_candidates(candidates), key=lambda c: c["avoidDistance"],
+        )
         color = (style or {}).get("color", "#ff44aa")
         width = (style or {}).get("width", 4)
         stroke = make_stroke(
@@ -465,7 +486,7 @@ class StrokeRelationalV4Runtime:
             model_name=self.name,
         )
         stroke["metadata"].update({
-            "candidateCount": candidate_count,
+            "candidateCount": len(candidates),
             "candidateScore": round(float(best["score"]), 6),
             "candidateLogDensity": round(float(best["confidence"]), 6),
             "candidateConfidenceZ": round(float(best["confidenceZ"]), 6),
@@ -479,7 +500,7 @@ class StrokeRelationalV4Runtime:
             "samplingPolicy": self.sampling_policy,
         })
         context_stats.update({
-            "candidateCount": candidate_count,
+            "candidateCount": len(candidates),
             "selectedOverlap": round(float(best["overlap"]), 6),
             "selectedHumanOverlap": round(float(best["humanOverlap"]), 6),
             "selectedEndpointDistance": round(float(best["endpointDistance"]), 6),
@@ -488,6 +509,13 @@ class StrokeRelationalV4Runtime:
             "samplingPolicy": self.sampling_policy,
             "rasterPolicy": "full-visible-history-v1" if self.model_type == "stroke-multimodal-v4.1" else None,
         })
+        if avoided is not None:
+            context_stats["avoidance"] = {
+                "requested": len(avoided),
+                "rejectedCandidates": len(candidates) - len(allowed),
+                "nearestDistance": round(float(best["avoidDistance"]), 6),
+                "satisfied": bool(allowed),
+            }
         return {
             "model": {"name": self.name, "version": self.version, "type": self.model_type},
             "strokes": [stroke],
@@ -1055,6 +1083,11 @@ def tensor_to_co_points(
 
 def rank_v4_candidates(candidates: list[dict[str, Any]]) -> dict[str, Any]:
     """Shared by serving and evaluation; densities only rank within a request."""
+    return max(rank_all_v4_candidates(candidates), key=lambda candidate: candidate["score"])
+
+
+def rank_all_v4_candidates(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Write each candidate's request-relative score."""
     if not candidates:
         raise ValueError("At least one candidate is required")
     confidence_mean = sum(c["confidence"] for c in candidates) / len(candidates)
@@ -1064,7 +1097,36 @@ def rank_v4_candidates(candidates: list[dict[str, Any]]) -> dict[str, Any]:
         z = clamp((candidate["confidence"] - confidence_mean) / scale, -2.0, 2.0)
         candidate["confidenceZ"] = z
         candidate["score"] = candidate["geometryScore"] + 0.12 * z
-    return max(candidates, key=lambda candidate: candidate["score"])
+    return candidates
+
+
+def make_avoid_targets(
+    strokes: list[dict[str, Any]] | None,
+    *,
+    canvas_width: float,
+    canvas_height: float,
+) -> torch.Tensor | None:
+    """Resample the strokes a user has undone into square model space."""
+    usable = [s for s in strokes or [] if len(s.get("points", [])) >= 2][-AVOID_MAX_STROKES:]
+    if not usable:
+        return None
+    converted = [
+        stroke_to_square_model_space(s, canvas_width=canvas_width, canvas_height=canvas_height)
+        for s in usable
+    ]
+    return torch.stack([
+        resample_stroke([(p["x"], p["y"]) for p in s["points"]], 32) for s in converted
+    ])
+
+
+def avoid_distance(points: torch.Tensor, avoided: torch.Tensor | None) -> float:
+    """Distance to the closest avoided stroke, ignoring drawing direction."""
+    if avoided is None:
+        return math.inf
+    query = resample_stroke(points.detach().cpu().tolist(), 32)
+    distances = torch.cdist(query.expand(len(avoided), -1, -1), avoided)
+    symmetric = (distances.amin(dim=1).mean(dim=1) + distances.amin(dim=2).mean(dim=1)) * 0.5
+    return float(symmetric.min())
 
 
 def score_v4_candidate(
@@ -1517,6 +1579,11 @@ def make_handler(
                 seed = int(options.get("seed", random.randrange(1, 2**31 - 1)))
                 random.seed(seed)
                 torch.manual_seed(seed)
+                # Older runtimes ignore this field and report no avoidance.
+                avoid = (
+                    {"avoid_strokes": payload.get("avoidStrokes")}
+                    if getattr(runtime, "supports_avoid_strokes", False) else {}
+                )
                 response = runtime.continue_drawing(
                     payload.get("drawing", {}),
                     int(payload.get("currentStep", 0)),
@@ -1525,6 +1592,7 @@ def make_handler(
                     max_strokes=int(options.get("maxStrokes", 1)),
                     max_points_per_stroke=int(options.get("maxPointsPerStroke", 28)),
                     style=options.get("style"),
+                    **avoid,
                 )
                 self.send_json(response)
             except Exception as exc:  # noqa: BLE001

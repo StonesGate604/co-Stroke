@@ -5,6 +5,7 @@ import sys
 import unittest
 from dataclasses import asdict
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
@@ -46,6 +47,25 @@ class StrokeMultimodalV41Tests(unittest.TestCase):
             temperature=0.55, max_strokes=1, max_points_per_stroke=4, style=None)
         self.assertEqual(response["strokes"][0]["points"], selected["points"])
         self.assertEqual(response["context"]["visibleStrokes"], 2)
+        self.assertNotIn("avoidance", response["context"])
+
+        seed_sampling(73, runtime.device)
+        first = response["strokes"][0]
+        with patch("serve_stroke_model.AVOID_DISTANCE", 1e-4):
+            retry = runtime.continue_drawing(drawing, 2, steps=64,
+                temperature=0.55, max_strokes=1, max_points_per_stroke=4, style=None,
+                avoid_strokes=[first])
+        self.assertNotEqual(retry["strokes"][0]["points"], first["points"])
+        self.assertTrue(retry["context"]["avoidance"]["satisfied"])
+        self.assertGreaterEqual(retry["context"]["avoidance"]["rejectedCandidates"], 1)
+
+        with patch("serve_stroke_model.AVOID_DISTANCE", 10.0):
+            stuck = runtime.continue_drawing(drawing, 2, steps=64,
+                temperature=0.55, max_strokes=1, max_points_per_stroke=4, style=None,
+                avoid_strokes=[first])
+        self.assertFalse(stuck["context"]["avoidance"]["satisfied"])
+        self.assertEqual(stuck["context"]["candidateCount"], 64)
+        self.assertEqual(len(stuck["strokes"]), 1)
         self.assertEqual(response["context"]["samplingPolicy"], "stroke-shape-quality-v1")
         self.assertEqual(response["context"]["rasterPolicy"], "full-visible-history-v1")
 
