@@ -1,159 +1,181 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>co-Stroke case study</title>
-<meta name="claude:search" content="Portfolio case study of co-Stroke, a drawing tool where a person and an AI take turns stroke by stroke and the editable timeline steers the AI. It goes from research papers to interface design, with an interactive drawing at the top, a paper map, prototype screenshots and a working prototype to try. White page with black ink, pink AI strokes and dark interface bands.">
+<meta name="claude:search" content="Portfolio case study of co-Stroke, a drawing tool where a person and an AI take turns stroke by stroke and going back in the timeline steers the AI. It goes from research papers to interface design. Pale grey page with a fixed left column, black text, orange accents, an interactive drawing at the top and clips of the prototype.">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light;--ink:#1c1c1f;--soft:#5b5b63;--line:#d9d9de;--ai:#ff5aa5;--ait:#c4146a;--deep:#202022;--wash:#ffe3f0}
+/* Follows css/site.css of the portfolio: fixed left column, 12 columns, titles in the first third, one orange */
+:root{color-scheme:light;--paper:#f8f8f8;--ink:#000;--soft:#5c5c5c;--panel:#efefef;--orange:#e05b32;--orange-text:#b8431d;--ai:#ff5aa5;--pad:clamp(20px,3.4vw,56px);--gap:clamp(16px,1.8vw,32px);--s1:16px;--s2:32px;--s3:clamp(48px,5.6vw,96px);--s4:clamp(80px,9vw,150px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
-h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(29px,3.6vw,44px);max-width:20em}h3{font-size:24px;line-height:1.18}
-p{margin:0;max-width:66ch}a{color:inherit;text-decoration-color:var(--ai);text-decoration-thickness:2px;text-underline-offset:3px}a:hover{color:var(--ait)}
-:focus-visible{outline:3px solid var(--ai);outline-offset:3px}
-small{font-size:14px}img{max-width:100%;height:auto;display:block}
-.band{padding:clamp(52px,7vw,104px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
-.dark{background:var(--deep);color:#f4f4f6}.dark .lead,.dark figcaption,.dark .soft{color:#c2c2ca}.dark a:hover{color:#ff9cc8}
-.lead{margin-top:18px;font-size:19px;color:#3c3c43}.soft{color:var(--soft)}
-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-nav div{max-width:1240px;margin:auto;display:flex;align-items:center;gap:24px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;font-size:15px;text-decoration:none;padding:14px 0}nav img{height:34px;width:auto}nav a:first-child{padding:7px 0;margin-right:auto}
-.hero{padding-top:clamp(28px,4vw,56px)}
-.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
-.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:26px 0 0;font-size:15px}.meta dt{color:var(--soft)}.meta dd{margin:0}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid currentColor;background:none;color:inherit;font:500 16px/1.2 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
-.btn.main{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.main:hover{background:#000;color:#fff}
-.demo{border-radius:12px;background:var(--deep);color:#f4f4f6;padding:14px;box-shadow:0 24px 60px -30px #0006}
-.demo canvas{display:block;width:100%}#big{background:#fff;border-radius:4px;aspect-ratio:3/2}
-.say{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 2px 12px;font-size:15px}.say span{flex:1 1 150px}
-.say button{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid #77777f;background:none;color:inherit;font:500 15px/1 inherit;font-family:inherit;cursor:pointer}
-.say button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
-.lanes{display:grid;gap:5px;margin-top:12px}.lane{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;opacity:.5}.lane.on{opacity:1}
-.lane button{padding:0;border:0;background:#fff;border-radius:3px;overflow:hidden;cursor:pointer;border-bottom:5px solid var(--ai)}.lane button.y{border-color:#8f8f99}.lane button[aria-current]{outline:2.500px solid #fff;outline-offset:1.500px}.lane i{display:block}
-.note{font-size:14px;color:#c2c2ca;padding:12px 2px 0;max-width:none}
-.short{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}.short h3{margin-bottom:10px}
-.pink{background:var(--wash)}
-.turns{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}.turns li{border-top:4px solid var(--ink);padding-top:16px}.turns li:last-child{border-color:var(--ai)}.turns h3{font-size:32px;margin-bottom:12px}.turns p+p{margin-top:12px}
-.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);margin-top:44px}
-.track>p{color:#c2c2ca;margin-top:8px}.track ol{list-style:none;padding:0;margin:22px 0 0}.track li{display:grid;grid-template-columns:48px minmax(0,1fr);border-top:1px solid #4b4b4f;padding:14px 0}.yr{color:#ff8dbf;font-weight:500;font-size:15px;padding-top:1px}.track li a{font-weight:600}.track small{display:block;color:#aeaeb7}.track li p{font-size:15px;margin-top:5px;line-height:1.45}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:44px}.two>div>p+p{margin-top:14px}.two h3{margin-bottom:12px}
-figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:10px}figure img{width:100%;border-radius:8px}
-.big{margin-top:44px}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:44px}.nums b{display:block;font:500 clamp(44px,6vw,76px)/1 Newsreader,Georgia,serif}.nums p{margin-top:8px}
-table{border-collapse:collapse;width:100%;margin-top:40px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:14px 18px 14px 0;border-top:1px solid var(--line)}thead th{border:0;font-size:15px;color:var(--soft);font-weight:500}tbody th{font-weight:600;width:17%}td:last-child{background:var(--wash);padding-left:14px}thead th:last-child{padding-left:14px;color:var(--ait)}
-.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.steps li{border-top:3px solid #fff;padding-top:12px}.steps li:nth-child(3){border-color:var(--ai)}.steps b{display:block;font-size:19px}
-.choice{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;padding:44px 0;border-top:1px solid var(--line)}.choice:first-of-type{border:0}.choice p+p{margin-top:12px}.choice h3{margin-bottom:12px}.choice .why{font-size:15px;color:var(--soft)}
-.vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(20px,3vw,40px);margin-top:44px}.vers h3{margin:16px 0 6px}
-.real{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:40px}.real h3{padding-bottom:12px;border-bottom:4px solid var(--ink)}.real div:nth-child(2) h3{border-bottom-style:dashed;border-color:var(--ai)}.real div:nth-child(3) h3{border-bottom:4px dotted #9a9aa3}ul{margin:14px 0 0;padding-left:18px}li+li{margin-top:7px}.tracks li+li,.turns li+li,.steps li+li,.flow li+li{margin-top:0}
-.flow{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.flow li{border:1.500px dashed #85858e;border-radius:10px;padding:16px}.flow b{display:block;margin-bottom:6px;font-size:18px}.flow p{font-size:15px;color:#c2c2ca}
-#app{margin-top:36px;position:relative;border-radius:10px;overflow:hidden;background:#2a2a2c}#app iframe{display:block;border:0;width:100%;height:min(820px,86vh)}#app .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:var(--ink);border-color:#fff;box-shadow:0 8px 40px #0008}#app img{width:100%;opacity:.55}
-.refs{columns:3 280px;column-gap:40px;padding:0;margin:28px 0 0;list-style:none;font-size:15px}.refs li{break-inside:avoid;margin:0 0 10px}
-footer{border-top:1px solid var(--line);padding:32px max(5vw,16px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;font-size:15px}
-@media(max-width:900px){.hero .in,.two,.choice,.tracks{grid-template-columns:minmax(0,1fr)}.steps,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{gap:22px}}
-@media(max-width:680px){.short,.turns,.nums,.vers,.real{grid-template-columns:minmax(0,1fr)}.lane{gap:2px}.lane button{border-bottom-width:4px}thead{display:none}tr{display:block;padding:14px 0;border-top:1px solid var(--line)}tbody th,td{display:block;border:0;padding:4px 0;width:auto}td::before{content:attr(data-l) ": ";color:var(--soft)}td:last-child{padding:6px 10px;margin-top:6px}.nums{gap:28px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Open Sans","Segoe UI",sans-serif}
+a{color:inherit}:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+img,video{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-weight:600;letter-spacing:-.02em;text-wrap:balance}button{font:inherit;cursor:pointer}
+.site{display:grid;grid-template-columns:clamp(212px,15.5vw,290px) minmax(0,1fr);gap:0 clamp(24px,3.4vw,64px);align-items:start;padding:0 var(--pad)}
+.rail{position:sticky;top:0;max-height:100vh;overflow:auto;scrollbar-width:none;padding:32px 0 32px 6px;margin-left:-6px}
+.logo{display:block;width:44px;padding:4px;margin-left:-4px}.logo svg{display:block;width:100%;overflow:visible}
+.logo circle{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}.logo:hover circle{transform:scale(1.2)}
+.back{display:inline-block;padding:4px 0;margin:clamp(20px,4vh,44px) 0 10px;color:var(--soft);text-decoration:none}.back:hover{color:var(--orange-text)}
+h1{font-size:clamp(25px,1.9vw,34px);line-height:1.16}
+.ongoing{display:block;margin-top:8px;color:var(--orange-text);font-size:14px;font-weight:600;line-height:1}
+.lede{margin-top:12px;font-size:16px;line-height:1.5}
+.go{display:inline-block;margin-top:14px;padding:11px 18px;border:0;background:#000;color:#fff;font-size:16px;font-weight:600;line-height:1.35;text-decoration:none}.go:hover{background:var(--orange-text)}
+.rail small{display:block;margin-top:8px;color:var(--soft);font-size:14px}
+.facts{display:grid;gap:12px;margin-top:24px;font-size:15px;line-height:1.45}.facts dt{color:var(--soft);font-size:14px}.facts a{color:var(--orange-text);text-underline-offset:.2em}
+.chapters{display:none}
+main{padding-top:46px}
+/* Hero: the drawing answers */
+.hero{margin-bottom:var(--s3)}
+.pick{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 26px;font-size:20px;line-height:1.3}.pick span{margin-right:4px}
+.pick button{padding:6px 0;border:0;border-bottom:2px solid transparent;background:none;color:#6e6e6e;font-weight:600;letter-spacing:-.015em}.pick button:hover{color:#000}.pick [aria-pressed=true]{color:#000;border-color:#000}
+#big{display:block;width:100%;aspect-ratio:2/1;max-height:62vh}
+.lanes{display:grid;gap:6px;margin-top:8px}.lane{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;opacity:.38;transition:opacity .25s}.lane.on,.lane:hover,.lane:focus-within{opacity:1}
+.lane button{display:block;padding:0;border:0;border-bottom:4px solid var(--ai);background:#fff}.lane button.y{border-color:#000}.lane button[aria-current]{outline:2px solid var(--orange);outline-offset:2px}.lane canvas{display:block;width:100%;aspect-ratio:3/2}
+figcaption{padding-top:var(--s1);font-size:14px;line-height:1.55;color:#4a4a4a;max-width:62em}
+/* Parts */
+.part{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--s2) var(--gap);margin-bottom:var(--s4);padding-top:var(--s2);border-top:1px solid #000;scroll-margin-top:12px}
+.part>*{grid-column:1/-1}
+.say{display:grid;grid-template-columns:subgrid;gap:var(--s1) var(--gap);align-content:start;margin-bottom:var(--s1)}
+.say h2{grid-column:1/5;grid-row:1/4;font-size:clamp(25px,2.3vw,40px);line-height:1.2;letter-spacing:-.018em}
+.say p{grid-column:5/11;font-size:15.5px;line-height:1.65;color:#333}.say p:first-of-type{font-size:clamp(17px,1.2vw,20px);line-height:1.55}strong{font-weight:600;color:#000}
+.say a,figcaption a,.refs a{text-underline-offset:.2em}.say a:hover,figcaption a:hover,.refs a:hover{color:var(--orange-text)}
+.m8{grid-column:5/-1}.l6{grid-column:1/7}.r6{grid-column:7/-1}
+figure img,figure video{width:100%;background:var(--panel)}
+.app{position:relative;overflow:hidden;aspect-ratio:16/10;max-height:86vh;background:#2a2a2c}.app img{width:100%;height:100%;object-fit:cover;object-position:top}.app iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.app button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 26px;border:0;background:#000;color:#fff;font-size:18px;font-weight:600;white-space:nowrap}.app button:hover{background:var(--orange-text)}
+/* Papers: rows as in the Archive */
+.line{display:grid;grid-template-columns:subgrid;padding-top:var(--s1);border-top:1px solid rgb(0 0 0/.2)}.line>div{grid-column:1/5}.line h3{font-size:19px;line-height:1.3}.line>div p{margin-top:6px;max-width:28em;font-size:15px;color:var(--soft)}
+.line ol{grid-column:5/-1}.row{display:grid;grid-template-columns:3.6em minmax(0,1fr) minmax(0,1.25fr);gap:0 var(--gap);align-items:baseline;padding:9px 0;text-decoration:none;font-size:15px;line-height:1.5}
+.row i{font-style:normal;color:var(--soft)}.row b{display:block;position:relative;font-size:17px;font-weight:600;line-height:1.35;letter-spacing:-.01em}.row b span{display:block;transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+.row b::before{content:"";position:absolute;left:0;top:.68em;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#ffe7cb 0 30%,#f69922 32% 52%,#e87330 54% 78%,#e05b32 80%);transform:scale(0);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.row small{color:var(--soft);font-size:14px}.row em{font-style:normal;color:#333}
+@media(hover:hover){.row:hover b span{transform:translateX(24px)}.row:hover b::before{transform:none}}.row:focus-visible b span{transform:translateX(24px)}.row:focus-visible b::before{transform:none}
+.near b{color:var(--orange-text)}
+/* Steps, slots */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2) var(--gap);counter-reset:s}
+.steps li{position:relative;padding:var(--s1) 12px 0 0;border-top:1px solid rgb(0 0 0/.35);counter-increment:s}.steps b{display:block;font-size:15.5px;font-weight:600;line-height:1.4}.steps b::before{content:counter(s) "\2002"}.steps span{display:block;margin-top:4px;font-size:14.5px;line-height:1.6;color:#4a4a4a}
+.steps li::before{content:"";position:absolute;left:0;top:-4.5px;width:8px;height:8px;border-radius:50%;background:var(--orange)}.steps li:not(:last-child)::after{content:"";position:absolute;right:calc(-1*var(--gap));top:-1px;width:var(--gap);border-top:1px solid rgb(0 0 0/.35)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}.slots li{padding:12px 16px 14px;border:1px dashed rgb(0 0 0/.45)}.slots small{display:block;margin-bottom:4px;color:var(--orange-text);font-size:14px;font-weight:600}.slots b{display:block;font-size:15.5px;font-weight:600}.slots span{display:block;margin-top:2px;font-size:14.5px;color:#4a4a4a}
+/* Finding to feature */
+.pairs li{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);gap:0 var(--gap);align-items:center;padding:14px 0;border-top:1px solid rgb(0 0 0/.2);font-size:15.5px;line-height:1.5}.pairs small{display:block;color:var(--soft);font-size:14px}.pairs svg{width:34px;stroke:var(--orange);fill:none;stroke-width:1.6}.pairs b{font-weight:600}
+/* Rings */
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2) var(--gap)}.rings>div{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:0 24px;align-items:center;padding-top:var(--s1);border-top:1px solid rgb(0 0 0/.2)}.rings svg{width:100%}.rings text{font-size:27px;font-weight:600;letter-spacing:-.03em;text-anchor:middle;dominant-baseline:central}.rings h3{font-size:16px;line-height:1.35;letter-spacing:0}.rings p{margin-top:6px;font-size:14.5px;color:#4a4a4a}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}th,td{padding:14px var(--gap) 14px 0;border-top:1px solid rgb(0 0 0/.2);text-align:left;vertical-align:top;color:#333}thead th{border:0;padding-top:0;color:#000;font-weight:600}tbody th{width:19%;font-weight:600;color:#000}thead th:last-child{color:var(--orange-text)}td:last-child{color:#000;font-weight:600}
+.boards{display:block;width:100%;height:auto;fill:none;stroke:#000}.boards text{fill:#4a4a4a;stroke:none;font-size:15px}.boards .b{fill:#000;font-weight:600;font-size:16px}.boards .ring{stroke:rgb(0 0 0/.4);stroke-dasharray:4 4}.boards .pow{stroke:var(--orange);stroke-width:1.6}.boards .tip{fill:#000;stroke:none}.boards .tip.o{fill:var(--orange)}.boards .hot{fill:var(--orange-text);font-weight:600}
+.refs{columns:2 280px;column-gap:var(--gap);font-size:14.5px;line-height:1.5}.refs li{break-inside:avoid;padding:0 0 9px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 28px;padding:20px 0 32px;border-top:1px solid #000;font-size:15px}.foot a:hover{color:var(--orange-text)}
+@media(min-width:768px){.reading .facts,.reading .rail small{display:none}.reading .chapters{display:grid;margin-top:26px;border-left:1px solid rgb(0 0 0/.22)}
+.chapters button{position:relative;padding:5px 0 5px 16px;border:0;background:none;color:var(--soft);font-size:15px;line-height:1.4;text-align:left}.chapters button:hover{color:#000}.chapters [aria-current]{color:#000;font-weight:600}.chapters [aria-current]::before{content:"";position:absolute;left:-2px;top:4px;bottom:4px;width:3px;background:var(--orange)}}
+@media(min-width:768px) and (max-height:820px){.reading .lede{display:none}.chapters button{padding-block:2px}.reading .chapters{margin-top:14px}.back{margin-top:14px}}
+@media(max-width:1100px){.say p,.m8,.line ol{grid-column:5/-1}.row{grid-template-columns:3.6em minmax(0,1fr)}.row em{grid-column:2}}
+@media(max-width:960px){.say h2,.say p,.m8,.line>div,.line ol{grid-column:1/-1}.say h2{grid-row:auto}.line ol{margin-top:12px}}
+@media(max-width:767px){.site{display:block}.rail{position:static;max-height:none;padding-bottom:12px}.back{margin-top:22px}h1{font-size:34px}.ongoing{display:inline-block;margin:0 0 0 10px}h1{display:inline-block}main{padding-top:24px}
+.pick{font-size:18px;gap:2px 20px}.pick span{flex-basis:100%}#big{aspect-ratio:3/2}.lanes,.lane{gap:3px}
+.l6,.r6{grid-column:1/-1}.rings,.slots{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:0}.steps li{border:0;border-left:1px solid rgb(0 0 0/.35);padding:0 0 20px 18px}.steps li:last-child{border-color:transparent}.steps li::before{left:-4.5px;top:7px}.steps li:not(:last-child)::after{display:none}
+.pairs li{grid-template-columns:22px minmax(0,1fr);gap:4px 12px}.pairs li>:first-child{grid-column:1/-1}.pairs svg{width:22px}.row{padding:11px 0}
+.wideon{overflow-x:auto}.boards{width:760px;max-width:none}thead{display:none}tr{display:block;padding:14px 0;border-top:1px solid rgb(0 0 0/.2)}tbody th,td{display:block;width:auto;border:0;padding:3px 0}td::before{content:attr(data-l) ": ";color:var(--soft);font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<nav aria-label="Sections"><div><a href="#top" id="home"><img src="img/logo-light-bg.svg" alt="co-Stroke, back to top"></a><a href="#papers">Papers</a><a href="#learned">What I built</a><a href="#design">Design</a><a href="#versions">Versions</a><a href="#try">Try it</a><a href="#next">What is next</a></div></nav>
-<main id="top">
-<header class="band hero"><div class="in">
-<div><h1>Steer an AI by editing the drawing’s history</h1>
-<p class="lead">Research models can now draw one stroke at a time. co⁠-⁠Stroke starts from those papers and designs the creative software they will need: a canvas where a person and an AI take turns, and where going back to change one stroke tells the AI where to go next.</p>
-<dl class="meta"><dt>By</dt><dd>Zekai Wang, NYU ITP, 2026</dd><dt>Role</dt><dd>Research, interaction design, UI, model experiments and front-end, coded with AI assistance</dd><dt>Status</dt><dd>Two working prototypes. Not yet tested with participants.</dd></dl>
-<div class="acts"><a class="btn main" href="#try">Try the interface</a><a class="btn" href="https://co-stroke-model-3u67uf7ieq-uc.a.run.app/">Draw with the real model</a><a class="btn" href="https://github.com/StonesGate604/co-Stroke">Code</a></div></div>
-<div class="demo"><div class="say"><span>One circle. Pick your second stroke:</span><button id="k0" data-k="Cat">Pointed ear</button><button id="k1" data-k="Rabbit">Long ear</button><button id="k2" data-k="Lion">Ring</button></div>
+<div class="site" id="site">
+<aside class="rail">
+<a class="logo" href="https://zekaiwangstonesgate.com" aria-label="Zekai Wang, portfolio"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M0 55.54V0H18.4V27.02L41.07 0L55.12 11.79L18.4 55.54Z"/><g transform="translate(45.66 46.01)"><circle r="9.45" fill="#e05b32"/><circle r="7.67" fill="#e87330"/><circle r="5.61" fill="#f69922"/><circle r="3.74" fill="#ffad49"/></g></svg></a>
+<a class="back" href="https://zekaiwangstonesgate.com/#projects">← All projects</a>
+<div><h1>co⁠-⁠Stroke</h1><span class="ongoing">In progress</span></div>
+<p class="lede">Drawing with an AI, where going back to change one stroke tells it where to go.</p>
+<button class="go" id="try">Try the prototype</button><small>Runs on this page, best on a computer.</small>
+<dl class="facts"><div><dt>Year</dt><dd>2026</dd></div><div><dt>My role</dt><dd>Research, interaction design, UI, model experiments, front-end with AI assistance</dd></div><div><dt>Context</dt><dd>NYU ITP</dd></div><div><dt>Status</dt><dd>Two working prototypes, not yet tested with participants</dd></div><div><dt>Links</dt><dd><a href="https://co-stroke-model-3u67uf7ieq-uc.a.run.app/">Draw with the real model</a></dd><dd><a href="https://github.com/StonesGate604/co-Stroke">Code on GitHub</a></dd></div></dl>
+<nav class="chapters" aria-label="Parts of this page"></nav>
+</aside>
+<main>
+<figure class="hero">
+<div class="pick"><span>One circle. Pick the second stroke:</span><button data-k="Cat">Pointed ear</button><button data-k="Rabbit">Long ear</button><button data-k="Lion">Ring</button></div>
 <canvas id="big" role="img" aria-label="A drawing begun by a person in black and finished by the AI in pink"></canvas>
 <div class="lanes" id="lanes"></div>
-<p class="note">Black is the person, pink is the AI. Each row is a path that grew from the same first step. Select any step to go back to it. The AI in this demo is simulated.</p></div>
-</div></header>
+<figcaption>Black is the person, pink is the AI. Each row is a path that grew from the same first stroke. Pick any step to go back to it. The AI here is simulated.</figcaption>
+</figure>
 
-<section class="band pink"><div class="in short">
-<div><h3>The problem</h3><p>With image generators, I describe an idea, get a finished picture that is not quite it, and rewrite the prompt. Each prompt feels like a gamble.</p></div>
-<div><h3>The idea</h3><p>In drawing, people think by making a mark and reacting to it. If the AI also works in strokes, a mark can be the instruction, and the timeline can be the place to steer.</p></div>
-<div><h3>The result</h3><p>A drawing interface where a stroke added at an earlier step grows a new path. The old path stays, and both can be compared side by side.</p></div>
-</div></section>
+<section class="part" data-c="In short"><div class="say"><h2>In short</h2>
+<p>Research models can now draw one stroke at a time. co⁠-⁠Stroke starts from those papers and asks what the software around them should be like. <strong>I designed a canvas where a person steers the AI by going back and changing one stroke, instead of writing another prompt.</strong></p>
+<p>This is the prototype itself. Choose “Try it yourself”, trace the ring, and see what the AI does with it.</p></div>
+<div class="app" id="app"><img src="img/single.webp" width="2000" height="1250" alt="Drawing software with a finished lion, black strokes by the person and pink strokes by the AI"><button id="open">Start the prototype</button></div></section>
 
-<section class="band dark" id="papers"><div class="in"><h2>Three lines of research are about to meet inside creative software</h2>
-<p class="lead">I read these papers for my thesis research. Each line solves one part. None of the ones I found asks what an artist’s timeline should do once the AI is drawing on it too.</p>
-<div class="tracks">{{TRACKS}}</div></div></section>
+<section class="part" data-c="The papers"><div class="say"><h2>Three lines of papers that have not met yet</h2>
+<p>I read these for my thesis research. One line taught models to draw in strokes, one asked people what they want from a drawing partner, and one began to treat past actions as input.</p>
+<p><strong>Each solves a part. None of the ones I found asks what an artist’s timeline should do once an AI is drawing on it too.</strong></p></div>
+{{TRACKS}}</section>
 
-<section class="band"><div class="in"><h2>The papers changed my question twice</h2>
-<ol class="turns">
-<li><h3>Stroke as token</h3><p>I began with a technical idea: treat each stroke like a word and train a model to predict the next one.</p><p class="soft">Then I found VQ-SGen and Sketch-HARP. Predicting strokes was already being solved, by larger teams.</p></li>
-<li><h3>Stroke as turn</h3><p>So I looked at what happens after the AI draws. I can erase its line, ignore it, or follow it. Each reaction changes what comes next.</p><p class="soft">Then I found VideoSketcher, which already shows a person and an AI taking turns. Turn-taking was not mine to claim either.</p></li>
-<li><h3>History as control</h3><p>What was left is a design question: how might revisiting and editing a drawing’s history help people tell an AI what they mean?</p><p class="soft">PaintCopilot came out close to my idea and made the difference clearer. There, history informs the model. Here, history is also something the person can use.</p></li>
-</ol></div></section>
+<section class="part" data-c="The question"><div class="say"><h2>The papers changed my question twice</h2>
+<p>I started with a technical idea and ended with a design question: <strong>how might revisiting and editing a drawing’s history help people tell an AI what they mean?</strong></p></div>
+<ol class="steps m8"><li><b>Stroke as a word</b><span>Train a model to predict the next stroke, like the next word. Then I found VQ-SGen and Sketch-HARP: larger teams were already solving this.</span></li><li><b>Stroke as a turn</b><span>Look at what happens after the AI draws. I can erase its line, ignore it or follow it. Then I found VideoSketcher, which already takes turns.</span></li><li><b>History as control</b><span>What was left. PaintCopilot, the closest paper, lets history inform the model. Here, history is also something the person can use.</span></li></ol></section>
 
-<section class="band" id="learned" style="padding-top:0"><div class="in"><h2>I trained a small model to feel the problem first-hand</h2>
-<div class="two"><div><p>I built a browser canvas with a stroke timeline, and a model that looks at both the strokes and the picture so far, then adds one complete stroke. It runs online, and anyone can draw with it.</p>
-<p>It only knows cats, and it is not good at them. It repeats ears and arcs, and drifts when it draws for too long. That taught me where a designer adds value: <strong>the model will be replaced by a better one, but the way a person steers it has to be designed.</strong></p>
-<p>I also built a version where a hidden person plays the AI from a second browser. It lets the interaction be tested without the model’s mistakes getting in the way.</p></div>
-<figure><img src="img/live.webp" width="1440" height="900" loading="lazy" alt="Early co-Stroke interface with a cat outline in black and uneven pink whiskers drawn by the model"><figcaption>The first interface with the real model. The black strokes were the starting point, the pink ones are the model’s.</figcaption></figure></div>
-<div class="nums"><div><b>69,872</b><p>cat sketches from Quick, Draw! used for training, for a model of 6.8 million parameters.</p></div><div><b>44%</b><p>of the time, undoing an AI stroke and asking again brought back nearly the same stroke.</p></div><div><b>13%</b><p>is how far changing the last stroke moved the prediction, if a completely different drawing counts as 100%.</p></div></div>
-<p class="soft" style="margin-top:20px;font-size:15px">The last two come from an offline test on 300 drawings the model had not seen. They measure how the model reacts, not how people feel about it.</p>
-<div class="two"><figure><img src="img/avoid.webp" width="1440" height="900" loading="lazy" alt="Prototype with a panel of three undone AI strokes, each labelled Avoiding"><figcaption>Built, then dropped: a panel of undone strokes for the AI to avoid.</figcaption></figure>
-<div><h3>The feature I cut</h3><p>The 44% looked like a problem to fix, so one version remembered every stroke I had undone and kept the AI away from it.</p><p>Then I questioned it, and it was unnecessary. The model already continues from the strokes before it. If I add one stroke of my own at that point, I have said where to go. <strong>Drawing was already the instruction. It did not need a settings panel.</strong></p><p>The 13% shows the open risk: with a weak model, one stroke may not change enough for people to notice.</p></div></div>
-</div></section>
+<section class="part" data-c="A small model"><div class="say"><h2>A small model, to feel the problem myself</h2>
+<p>I trained a model with 6.8 million parameters on 69,872 cat sketches from the Quick, Draw! dataset. It looks at the strokes and the picture so far, then adds one stroke. It runs online, and anyone can draw with it.</p>
+<p>It only knows cats, and it is not good at them. It repeats ears and drifts when it draws for too long. <strong>A better model will replace it. How a person steers that model still has to be designed.</strong></p></div>
+<figure class="m8"><img src="img/live.webp" width="1440" height="900" loading="lazy" alt="Early co-Stroke interface with a cat outline in black and uneven pink whiskers drawn by the model"><figcaption>The first interface, with the real model. The black strokes were the starting point, the pink ones are the model’s.</figcaption></figure>
+<figure class="m8"><div class="rings"><div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#d9d9d9" stroke-width="12"/><circle cx="50" cy="50" r="41" fill="none" stroke="#e05b32" stroke-width="12" pathLength="100" stroke-dasharray="44 56" transform="rotate(-90 50 50)"/><text x="50" y="51">44%</text></svg><div><h3>Undo, and it comes back</h3><p>How often undoing an AI stroke and asking again brought nearly the same stroke.</p></div></div><div><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="none" stroke="#d9d9d9" stroke-width="12"/><circle cx="50" cy="50" r="41" fill="none" stroke="#e05b32" stroke-width="12" pathLength="100" stroke-dasharray="13 87" transform="rotate(-90 50 50)"/><text x="50" y="51">13%</text></svg><div><h3>One stroke moves it a little</h3><p>How far changing the last stroke moved the prediction, if a completely different drawing is 100%.</p></div></div></div><figcaption>Offline test on 300 drawings the model had not seen. It shows how the model reacts, not how people feel about it.</figcaption></figure></section>
 
-<section class="band pink"><div class="in"><h2>Today, history helps you recover. AI is steered with words.</h2>
-<p class="lead">I compared how tools handle going back and how they take direction. Adobe’s own AI Markup already lets people draw on an image to show where a change should go. co⁠-⁠Stroke takes that one step further: the drawing is the whole message.</p>
-<table><thead><tr><th></th><th>Photoshop History panel</th><th>AI Assistant in Photoshop</th><th>co⁠-⁠Stroke</th></tr></thead><tbody>
-<tr><th>You direct it by</th><td data-l="History panel">Selecting an earlier state</td><td data-l="AI Assistant">Describing the change, by text or voice. On the web, also by marking the image and adding a prompt</td><td data-l="co-Stroke">Drawing a stroke at any step</td></tr>
-<tr><th>If you go back and change something</th><td data-l="History panel">Later states are removed, unless non-linear history is turned on</td><td data-l="AI Assistant">Not described in the announcement I read</td><td data-l="co-Stroke">A new path grows, and the old one stays</td></tr>
-<tr><th>What the steps are for</th><td data-l="History panel">Recovery. 20 states by default, cleared when the file closes</td><td data-l="AI Assistant">Guidance. Edits run automatically, or it walks you through them</td><td data-l="co-Stroke">Direction. The AI continues from the step you changed</td></tr>
-</tbody></table>
-<p class="soft" style="margin-top:18px;font-size:15px">Sources: <a href="https://helpx.adobe.com/photoshop/desktop/get-started/set-up-toolbars-panels/history-panel-overview.html">Photoshop History panel help</a>, <a href="https://blog.adobe.com/en/publish/2026/03/10/image-editing-just-got-smarter-with-ai-photoshop-firefly">Adobe on AI Assistant and AI Markup, March 2026</a>. AI Assistant was in public beta at the time.</p></div></section>
+<section class="part" data-c="Taken out"><div class="say"><h2>The feature I took out</h2>
+<p>The 44% looked like something to fix. One version remembered every stroke I had undone and kept the AI away from it.</p>
+<p>Then I saw that it was unnecessary. The model already continues from the strokes before it, so one stroke of my own says where to go. <strong>Drawing was already the instruction. It did not need a panel.</strong></p>
+<p>The 13% is the open risk: with a weak model, one stroke may not change enough for people to notice.</p></div>
+<figure class="m8"><img src="img/avoid.webp" width="1440" height="900" loading="lazy" alt="Prototype with a panel of three undone AI strokes, each labelled Avoiding"><figcaption>Dropped: a panel of undone strokes for the AI to avoid.</figcaption></figure></section>
 
-<section class="band dark" id="design"><div class="in"><h2>Go back, draw one stroke, and the AI follows</h2>
-<ol class="steps"><li><b>Go back</b>Pick any step on the timeline.</li><li><b>Draw</b>Add one stroke of your own.</li><li><b>The AI continues</b>It follows the new direction.</li><li><b>Compare</b>Old and new stay side by side.</li></ol>
-<figure class="big"><img src="img/compare.webp" width="2000" height="1250" loading="lazy" alt="co-Stroke interface with a cat and a lion side by side. The person’s deciding stroke is blue in both, and the timeline below splits into two paths"><figcaption>The stroke that made the difference is marked in blue. On the timeline, the lion path branches off after step 1.</figcaption></figure></div></section>
+<section class="part" data-c="Photoshop today"><div class="say"><h2>Today, history is for recovery and AI listens to words</h2>
+<p>Adobe’s AI Markup already lets people draw on an image to show where a change should go, together with a prompt. <strong>co⁠-⁠Stroke goes one step further: the stroke is the whole message.</strong></p></div>
+<figure class="m8"><table><thead><tr><td></td><th>Photoshop History panel</th><th>AI Assistant in Photoshop</th><th>co⁠-⁠Stroke</th></tr></thead><tbody>
+<tr><th>You direct it by</th><td data-l="History panel">Selecting an earlier state</td><td data-l="AI Assistant">Text or voice. On the web, also marks with a prompt</td><td data-l="co-Stroke">Drawing a stroke at any step</td></tr>
+<tr><th>Go back and change something</th><td data-l="History panel">Later states are removed, unless non-linear history is on</td><td data-l="AI Assistant">Not described in the announcement I read</td><td data-l="co-Stroke">A new path grows, the old one stays</td></tr>
+<tr><th>What the steps are for</th><td data-l="History panel">Recovery. 20 states by default, cleared when the file closes</td><td data-l="AI Assistant">Guidance, or edits that run by themselves</td><td data-l="co-Stroke">Direction</td></tr></tbody></table>
+<figcaption>Sources: <a href="https://helpx.adobe.com/photoshop/desktop/get-started/set-up-toolbars-panels/history-panel-overview.html">Photoshop History panel help</a> and <a href="https://blog.adobe.com/en/publish/2026/03/10/image-editing-just-got-smarter-with-ai-photoshop-firefly">Adobe on AI Assistant and AI Markup, March 2026</a>, when AI Assistant was in public beta.</figcaption></figure></section>
 
-<section class="band"><div class="in"><h2>Four decisions keep the person in the lead</h2>
-<div class="choice" style="margin-top:12px"><div><h3>The AI shows its next stroke before drawing it</h3><p>A pale stroke appears for about two seconds. Go ahead, say “Not now”, or simply keep drawing. By default the AI adds only two strokes in a turn.</p><p class="why">Related research: DuetDraw, where people wanted to lead and found the AI hard to predict, and Chen et al., where predictions can be ignored without stopping.</p></div><figure><img src="img/preview.webp" width="2000" height="1250" loading="lazy" alt="A pale pink ear labelled AI next appears on the lion, with Go ahead and Not now buttons below"><figcaption>“AI next” marks what it wants to draw.</figcaption></figure></div>
-<div class="choice"><div><h3>The canvas glows while the AI is at work</h3><p>A faint edge means it is about to draw. A bright, breathing edge means it is drawing. Touch the canvas or press Esc, and the AI stops and the glow goes.</p><p class="why">Related research: Guidelines for Human-AI Interaction, on making a system’s behaviour clear and easy to dismiss.</p></div><figure><img src="img/glow.webp" width="2000" height="1250" loading="lazy" alt="Pink glow around the canvas while the AI draws the lion’s nose, with a Stop button below"><figcaption>You can tell whose turn it is without looking away from the drawing.</figcaption></figure></div>
-<div class="choice"><div><h3>Every stroke can say who made it</h3><p>Right-click a stroke and it stands out: “AI drew this, step 10”. One choice takes you to that step. The person and the AI also draw on separate layers, so either can be hidden, faded or locked.</p><p class="why">Related research: DuetDraw and Reframer, on who leads and who made what.</p></div><figure><img src="img/quick.webp" width="2000" height="1250" loading="lazy" alt="Round menu at the cursor over the lion’s nose, with the label AI drew this, step 10"><figcaption>The menu opens at the cursor, so the hand stays on the canvas.</figcaption></figure></div>
-<div class="choice"><div><h3>It looks like software artists already know</h3><p>I studied Clip Studio Paint and Photoshop. From the first come the brush list, colour wheel and shortcuts. From the second come the options bar and the contextual task bar, where the AI’s actions sit.</p><p>Only one thing is unfamiliar, and it is the one I want people to notice: the timeline.</p></div><figure><img src="img/full.webp" width="2000" height="1250" loading="lazy" alt="Full interface with brushes and colour wheel on the left, navigator and layers on the right, timeline with paths at the bottom"><figcaption>All panels open. By default most of them are hidden.</figcaption></figure></div>
-</div></section>
+<section class="part" data-c="Going back"><div class="say"><h2>Go back, draw one stroke, and the AI follows</h2>
+<p>The cat is finished. The person goes back to step 1 and draws a ring instead of an ear. The AI reads the ring as a mane, and the drawing becomes a lion.</p>
+<p><strong>The cat is not lost.</strong> The lion grows as a second path on the timeline, and both can be seen side by side, with the stroke that made the difference in blue.</p></div>
+<figure>{{BRANCH}}<figcaption>One stroke at step 1 turns the cat into a lion. The AI is set to draw up to 12 strokes in a row here. By default it draws two.</figcaption></figure></section>
 
-<section class="band pink" id="versions"><div class="in"><h2>Eight versions, and the canvas kept winning</h2>
-<p class="lead">A drawing tool is not a mobile app. People stay in it for hours, so the canvas comes first, hands should not travel, and everything must be reversible. I had to relearn that with each version.</p>
-<div class="vers">
-<div><figure><img src="img/v1.webp" width="1440" height="860" loading="lazy" alt="Version 1 with large side panels and two canvases"></figure><h3>Version 1: does branching make sense?</h3><p>It proved the idea with a cat and a rabbit. But the AI could draw six strokes in a row, which felt like losing the drawing.</p></div>
-<div><figure><img src="img/v2.webp" width="1440" height="900" loading="lazy" alt="Version 2 with brush presets, colour wheel and navigator all open"></figure><h3>Version 2: real tools, too many panels</h3><p>Following Clip Studio Paint and Photoshop made it familiar. With everything open, it also hid the timeline.</p></div>
-<div><figure><img src="img/v5.webp" width="1440" height="900" loading="lazy" alt="Version 5 with a large white canvas and a slim timeline strip"></figure><h3>Version 5: give the space back</h3><p>I had no room to draw. The timeline became a slim strip and the panels closed. The paper grew from 43% to 72% of a 1440 × 900 window.</p></div>
-<div><figure><img src="img/v7.webp" width="1440" height="900" loading="lazy" alt="Version 7 with many brush types, a speech balloon, text and layers"></figure><h3>Version 7: enough tools to do real work</h3><p>Now it felt too thin. I added brushes, fills, selections, text and blend modes without shrinking the canvas. Each edit is a step on the timeline.</p></div>
-</div></div></section>
+<section class="part" data-c="Who leads"><div class="say"><h2>The person stays in the lead</h2>
+<p>In DuetDraw, a study with 30 people, participants wanted to lead and found the AI hard to predict. <strong>So the AI says what it wants to draw before it draws, and stops as soon as the person does.</strong></p>
+<p>A faint edge around the canvas means it is about to draw. A bright, breathing edge means it is drawing. Keep drawing or press Esc, and it stops.</p></div>
+<figure class="m8">{{TURN}}<figcaption>“AI next” shows the stroke for about two seconds. Go ahead, say “Not now”, or simply keep drawing.</figcaption></figure>
+<figure class="m8"><img src="img/quick.webp" width="2000" height="1250" loading="lazy" alt="Round menu at the cursor over the lion’s nose, with the label AI drew this, step 10"><figcaption>Right-click a stroke and it says who made it, and at which step. The menu opens at the cursor, so the hand stays on the canvas.</figcaption></figure>
+<figure class="m8"><ul class="pairs">{{PAIRS}}</ul><figcaption>Left: what the papers found. Right: what the interface does about it. The last one is only half solved.</figcaption></figure></section>
 
-<section class="band dark" id="try"><div class="in"><h2>Try it: change one stroke</h2><p class="lead">Choose “Try it yourself” inside the prototype and trace the ring. Then draw anything you like. It works best on a computer.</p>
-<div id="app"><img src="img/single.webp" width="2000" height="1250" loading="lazy" alt="The co-Stroke interface with a finished lion"><button class="btn" id="open">Open the prototype here</button></div>
-<p class="soft" style="margin-top:14px;font-size:15px">The AI in this prototype follows simple rules and mostly knows animal faces. To see the trained model, <a href="https://co-stroke-model-3u67uf7ieq-uc.a.run.app/">open the live model demo</a>. The first stroke there can take a while.</p></div></section>
+<section class="part" data-c="Familiar tools"><div class="say"><h2>One new thing in a familiar place</h2>
+<p>I studied Clip Studio Paint and Photoshop. The brush list, colour wheel and shortcuts follow the first. The options bar and the task bar, where the AI’s actions sit, follow the second.</p>
+<p><strong>Only the timeline is unfamiliar, because it is the part I want people to notice.</strong></p></div>
+<figure><img src="img/full.webp" width="2000" height="1250" loading="lazy" alt="Full interface with brushes and colour wheel on the left, navigator and layers on the right, timeline with paths at the bottom"><figcaption>All panels open. By default most of them are hidden.</figcaption></figure></section>
 
-<section class="band"><div class="in"><h2>What is real today</h2>
-<div class="real"><div><h3>Working</h3><ul><li>Online drawing with my trained model, one stroke per turn</li><li>Stroke timeline with replay and rewind</li><li>The full drawing interface, with paths, comparison and layers</li><li>A two-browser version where a person plays the AI</li></ul></div>
-<div><h3>Simulated</h3><ul><li>The AI in the new interface follows rules. It shows how steering should feel, not what my model can do.</li><li>My trained model and the branching interface are not connected yet.</li></ul></div>
-<div><h3>Not done</h3><ul><li>No participant has tested it, so I cannot yet say that people feel more in control.</li><li>The model draws only cats.</li><li>Blending, masks and layer folders are missing.</li></ul></div></div></div></section>
+<section class="part" data-c="Eight versions"><div class="say"><h2>Eight versions, and the canvas kept winning</h2>
+<p>A drawing tool is not a mobile app. People stay in it for hours, so the canvas comes first, hands should not travel, and everything can be undone. <strong>I had to learn that again with each version.</strong></p></div>
+<figure class="l6"><img src="img/v1.webp" width="1440" height="860" loading="lazy" alt="Version 1 with large side panels and two canvases"><figcaption>Version 1. Branching made sense, but the AI could draw six strokes in a row. It felt like losing the drawing.</figcaption></figure>
+<figure class="r6"><img src="img/v2.webp" width="1440" height="900" loading="lazy" alt="Version 2 with brush presets, colour wheel and navigator all open"><figcaption>Version 2. Real tools made it familiar. With every panel open, they also hid the timeline.</figcaption></figure>
+<figure class="l6"><img src="img/v5.webp" width="1440" height="900" loading="lazy" alt="Version 5 with a large white canvas and a slim timeline strip"><figcaption>Version 5. There was no room to draw, so the timeline became a strip. The paper grew from 43% to 72% of the window.</figcaption></figure>
+<figure class="r6"><img src="img/v7.webp" width="1440" height="900" loading="lazy" alt="Version 7 with many brush types, a speech balloon, text and layers"><figcaption>Version 7. Now it felt too thin, so I added brushes, selections, text and blend modes without shrinking the canvas.</figcaption></figure></section>
 
-<section class="band dark" id="next"><div class="in"><h2>How this could work in future software</h2>
-<p class="lead">My model does not have to be the one that ships. I propose splitting the work, so each part can be replaced as research moves on.</p>
-<ol class="flow"><li><b>Shared history</b><p>Canvas and strokes, each with its author and time.</p></li><li><b>Multimodal model</b><p>Reads the drawing and what the person changed, and plans the next move.</p></li><li><b>Interaction controller</b><p>Decides when the AI may act, how much, and on which layer.</p></li><li><b>Stroke model</b><p>Turns the plan into editable vector strokes.</p></li></ol>
-<p class="soft" style="margin-top:14px;font-size:15px">A proposal, not built.</p>
-<div class="two" style="align-items:start"><div><h3>Inside a layered editor</h3><p>These patterns could fit tools people already use:</p><ul><li>A history panel that shows who made each step, the person or the AI</li><li>A task bar that previews the AI’s next move before it happens</li><li>An AI layer that can be hidden, locked or thrown away</li><li>Going back as a way to redirect an assistant, not only to undo it</li></ul></div>
-<div><h3>Beyond drawing</h3><p>3D modelling, video and code are also made in steps, and assistants are arriving in all of them. Changing a past step could say more than another prompt. I have only explored drawing, so this is a question, not a finding.</p></div></div>
-</div></section>
+<section class="part" data-c="Future software"><div class="say"><h2>How this could work in future software</h2>
+<p>My model does not have to be the one that ships. I propose to split the work, <strong>so each part can be replaced as research moves on, and the history stays in the middle.</strong></p>
+<p>In a layered editor, a history panel could show who made each step, and a task bar could preview the AI’s next move. 3D modelling, video and code are made in steps too. I have only explored drawing, so for those this is a question, not a finding.</p></div>
+<figure class="wideon">{{FLOW}}<figcaption>A proposal, not built. Orange: going back is how the person redirects the AI.</figcaption></figure></section>
 
-<section class="band"><div class="in"><h2>The test that could prove me wrong</h2>
-<p class="lead">Next, I would compare two versions with the same AI: one with ordinary undo, one with an editable history.</p>
-<div class="short" style="margin-top:36px"><div><h3>Do they see the cause?</h3><p>After going back and drawing, can people say why the AI changed direction, without being told?</p></div><div><h3>Do they feel in control?</h3><p>How do they correct a stroke they do not want, and do they want to continue?</p></div><div><h3>Is it worth the effort?</h3><p>If people treat the timeline as a slower undo, or lose track of their paths, the idea has failed at its main job.</p></div></div></div></section>
+<section class="part" data-c="What is real"><div class="say"><h2>What is real here</h2>
+<p><strong>The trained model is real, and so is the drawing interface, but they are not connected yet.</strong> In the new interface the AI follows prepared rules and mostly knows animal faces. It shows how steering should feel, not what my model can do.</p>
+<p>I also built a version for two browsers, where a hidden person plays the AI, so the interaction can be tested without the model’s mistakes.</p>
+<p>I set the research question, directed the design, and chose what to keep and what to cut. The code, the interface and the logo were made together with AI tools, and Claude helped to write this page.</p></div></section>
 
-<section class="band pink"><div class="in"><h2>More of the reading behind it</h2><ul class="refs">{{REFS}}</ul>
-<p class="soft" style="margin-top:26px;font-size:15px">How it was made: I set the research question, directed the design and chose what to keep or cut. The code, the interface and the logo were made together with AI tools, and Claude helped to write this page.</p></div></section>
-</main>
-<footer><div class="in"><span>Zekai Wang, 2026</span><span><a href="https://github.com/StonesGate604/co-Stroke">co⁠-⁠Stroke on GitHub</a></span></div></footer>
+<section class="part" data-c="Testing next"><div class="say"><h2>Not tested yet, and what could prove me wrong</h2>
+<p>I plan to compare two versions with the same AI: one with ordinary undo, one with editable history. <strong>If people use the timeline only as a slower undo, or lose track of their paths, the idea has failed at its main job.</strong></p></div>
+<ol class="steps m8"><li><b>Do they see the cause?</b><span>Whether people can say why the AI changed direction, without being told.</span></li><li><b>Do they feel in control?</b><span>How they correct a stroke they do not want, and whether they want to go on.</span></li><li><b>Is it worth the effort?</b><span>How often they go back to redirect the AI, not only to repair.</span></li></ol>
+<ul class="slots m8"><li><small>Planned</small><b>The test</b><span>Who took part, and what they did first.</span></li><li><small>Planned</small><b>The results</b><span>The answers to the three questions, good or bad.</span></li><li><small>Planned</small><b>What changed</b><span>Before and after, with the observation that caused it.</span></li></ul></section>
+
+<section class="part" data-c="More reading"><div class="say"><h2>More of the reading behind it</h2></div><ul class="refs m8">{{REFS}}</ul></section>
+<footer class="foot"><span>Zekai Wang, 2026</span><a href="https://zekaiwangstonesgate.com">zekaiwangstonesgate.com</a></footer>
+</main></div>
 <script src="data.js"></script>
 <script>{
-const $=i=>document.getElementById(i),big=$('big'),lanes=$('lanes'),still=matchMedia('(prefers-reduced-motion: reduce)'),names=Object.keys(PATHS);
+const $=i=>document.getElementById(i),big=$('big'),lanes=$('lanes'),site=$('site'),still=matchMedia('(prefers-reduced-motion: reduce)'),names=Object.keys(PATHS);
 let cur='Lion',n=PATHS.Lion.length,f=1,raf=0;
 const shape=(s,upto)=>{ // brush outline: width follows pressure, ends taper
  const P=new Path2D(),N=s.p.length/3,m=Math.max(1,Math.ceil(N*upto));let a,b,q;
@@ -162,17 +184,28 @@ const shape=(s,upto)=>{ // brush outline: width follows pressure, ends taper
   if(i){const L=Math.hypot(x-a,y-b);if(L>.01){const u=-(y-b)/L,v=(x-a)/L;P.moveTo(a+u*q,b+v*q);P.lineTo(x+u*r,y+v*r);P.lineTo(x-u*r,y-v*r);P.lineTo(a-u*q,b-v*q);P.closePath()}}
   a=x;b=y;q=r}
  return P};
-const paint=(c,list,part,thin)=>{const w=c.clientWidth*Math.min(2,devicePixelRatio||1);if(!w)return;c.width=w;c.height=w*2/3;const g=c.getContext('2d');g.scale(w/840,w/840);g.translate(-60,-62);
- list.forEach((s,i)=>{const last=i===list.length-1,P=shape(s,last?part:1);g.fillStyle=g.strokeStyle=s.b==='y'?'#1c1c1f':'#ff5aa5';if(thin){g.globalAlpha=last?1:.4;g.lineWidth=last?14:6;g.stroke(P)}g.fill(P)})};
+const paint=(c,list,part,thin)=>{const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth*d,h=c.clientHeight*d;if(!w)return;c.width=w;c.height=h;const g=c.getContext('2d'),z=Math.min(w/840,h/(thin?560:545));g.setTransform(z,0,0,z,w/2-480*z,h/2-(thin?342:338)*z);
+ list.forEach((s,i)=>{const last=i===list.length-1,P=shape(s,last?part:1);g.fillStyle=g.strokeStyle=s.b==='y'?'#000':'#ff5aa5';if(thin){g.globalAlpha=last?1:.4;g.lineWidth=last?14:6;g.stroke(P)}g.fill(P)})};
 lanes.innerHTML=names.map((k,l)=>`<div class="lane" data-l="${k}">`+PATHS[k].map((s,i)=>l&&!i?'<i></i>':`<button class="${s.b}" data-i="${i+1}" aria-label="${k}, step ${i+1}, ${s.b==='y'?'person':'AI'}"><canvas></canvas></button>`).join('')+'</div>').join('');
 const thumbs=()=>lanes.querySelectorAll('button').forEach(b=>paint(b.firstChild,PATHS[b.parentNode.dataset.l].slice(0,b.dataset.i),1,true));
 const show=()=>{paint(big,PATHS[cur].slice(0,n),f);document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
  lanes.querySelectorAll('.lane').forEach(l=>{l.classList.toggle('on',l.dataset.l===cur);l.querySelectorAll('button').forEach(b=>l.dataset.l===cur&&+b.dataset.i===n?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))})};
-const run=k=>{cancelAnimationFrame(raf);cur=k;if(still.matches){n=PATHS[k].length;f=1;return show()}
- n=2;let t0=performance.now();const go=t=>{const s=PATHS[k][n-1],d=Math.max(240,Math.min(750,s.p.length*2.4));f=Math.max(0,Math.min(1,(t-t0)/d));show();if(t-t0>d+(n===2?420:70)){if(n>=PATHS[k].length)return;n++;t0=t}raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)};
+const run=(k,from=2)=>{cancelAnimationFrame(raf);cur=k;if(still.matches){n=PATHS[k].length;f=1;return show()}
+ n=from;let t0=performance.now();const go=t=>{const s=PATHS[k][n-1],d=Math.max(240,Math.min(750,s.p.length*2.4));f=Math.max(0,Math.min(1,(t-t0)/d));show();if(t-t0>d+(s.b==='y'?420:70)){if(n>=PATHS[k].length)return;n++;t0=t}raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)};
 document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.k)));
 lanes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cancelAnimationFrame(raf);cur=b.parentNode.dataset.l;n=+b.dataset.i;f=1;show()});
-const ro=new ResizeObserver(()=>{thumbs();show()});ro.observe(big);
-$('open').addEventListener('click',()=>{const f=document.createElement('iframe');f.src='studio.html';f.title='co-Stroke interface prototype';$('app').replaceChildren(f);f.focus()});
+new ResizeObserver(()=>{thumbs();show()}).observe(big);run('Lion',1);
+const start=()=>{if($('open')){const f=document.createElement('iframe');f.src='studio.html';f.title='co-Stroke interface prototype';$('app').append(f);$('open').remove();f.focus({preventScroll:true})}};
+$('open').addEventListener('click',start);
+const go=el=>el.scrollIntoView({behavior:still.matches?'auto':'smooth'});
+$('try').addEventListener('click',()=>{start();$('app').scrollIntoView({behavior:still.matches?'auto':'smooth',block:'center'})});
+// Clips play by themselves while they are on screen
+const eye=new IntersectionObserver(l=>l.forEach(({target:v,isIntersecting:on})=>on?v.play().catch(()=>{v.controls=true}):v.pause()),{threshold:.35});
+document.querySelectorAll('video').forEach(v=>still.matches?v.controls=true:eye.observe(v));
+// Once the opening has scrolled away, the facts give way to a list of parts
+const parts=[...document.querySelectorAll('.part')],nav=document.querySelector('.chapters'),hero=document.querySelector('.hero');
+const keys=parts.map(p=>{const b=document.createElement('button');b.textContent=p.dataset.c;b.addEventListener('click',()=>go(p));nav.append(b);return b});
+const follow=()=>{site.classList.toggle('reading',hero.getBoundingClientRect().bottom<innerHeight*.3);let at=-1;parts.forEach((p,i)=>{if(p.getBoundingClientRect().top<innerHeight*.45)at=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)at=parts.length-1;keys.forEach((b,i)=>i===at?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))};
+addEventListener('scroll',follow,{passive:true});follow();
 }</script>
 </body></html>

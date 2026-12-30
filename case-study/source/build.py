@@ -1,3 +1,4 @@
+"""Rebuilds ../index.html from page.html. The paper lists are here."""
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 A="https://arxiv.org/abs/"; D="https://doi.org/"
@@ -29,7 +30,7 @@ tr=[("Drawings became sequences",
 (2026,"HistoryPalette",A+"2501.04163","CHI","Creators reuse alternatives they had set aside, once they can find them again."),
 (2026,"Lost in Translation",D+"10.1145/3772318.3791084","CHI, with Autodesk Research","A warning for my idea: in CAD, command history alone misses why the designer did something."),
 ])]
-tracks="".join(f'<section class="track"><h3>{h}</h3><p>{s}</p><ol>'+"".join(f'<li><span class="yr">{y}</span><div><a href="{u}">{t}</a><small>{v}</small><p>{n}</p></div></li>' for y,t,u,v,n in ps)+'</ol></section>' for h,s,ps in tr)
+tracks="".join(f'<div class="line"><div><h3>{h}</h3><p>{d}</p></div><ol>'+"".join(f'<li><a class="row{" near" if t=="PaintCopilot" else ""}" href="{u}"><i>{y}</i><span><b><span>{t}</span></b><small>{v}</small></span><em>{n}</em></a></li>' for y,t,u,v,n in ps)+'</ol></div>' for h,d,ps in tr)
 more=[("Horvitz, Principles of Mixed-Initiative User Interfaces, CHI 1999",D+"10.1145/302979.303030"),
 ("Amershi et al., Guidelines for Human-AI Interaction, CHI 2019",D+"10.1145/3290605.3300233"),
 ("Shneiderman, Direct Manipulation, IEEE Computer 1983",D+"10.1109/MC.1983.1654471"),
@@ -54,5 +55,24 @@ more=[("Horvitz, Principles of Mixed-Initiative User Interfaces, CHI 1999",D+"10
 ("Quick, Draw! dataset","https://github.com/googlecreativelab/quickdraw-dataset"),
 ("Compositional Structures as Substrates for Human-AI Co-creation, Adobe Research and UC San Diego, CHI 2025","https://research.adobe.com/news/an-experimental-new-design-approach-for-human-ai-co-creation/")]
 refs="".join(f'<li><a href="{u}">{t}</a></li>' for t,u in more)
-t=(HERE/'page.html').read_text(encoding='utf-8').replace('{{TRACKS}}',tracks).replace('{{REFS}}',refs)
-(HERE.parent/'index.html').write_text(t,encoding='utf-8'); print(len(t))
+pairs=[("SketchAgent, VideoSketcher","Models can draw in strokes and take turns.","The AI adds two strokes, then it is your turn."),
+("DuetDraw","People want to lead, and the AI was hard to predict.","Its next stroke appears first, and can be refused."),
+("Autocompletion of Repetitive Stroking","A prediction can be ignored without leaving the drawing.","Keep drawing, and the AI steps back."),
+("HistoryPalette","People reuse alternatives they had set aside.","The old path stays next to the new one."),
+("Lost in Translation","History alone does not say why something was done.","Each step shows who made it. The why is still missing.")]
+arrow='<svg viewBox="0 0 34 12" aria-hidden="true"><path d="M0 6h32M27 1l5 5-5 5"/></svg>'
+pairs="".join(f'<li><span>{a}<small>{p}</small></span>{arrow}<b>{b}</b></li>' for p,a,b in pairs)
+clip=lambda n,a:f'<video muted loop playsinline preload="metadata" width="1600" height="1000" poster="img/{n}.webp" aria-label="{a}"><source src="img/{n}.mp4" type="video/mp4"><source src="img/{n}.webm" type="video/webm"></video>'
+branch=clip("branch","A finished cat. The person goes back to step 1, draws a ring, and the AI turns it into a lion. Then both drawings appear side by side.")
+turn=clip("turn","A pale pink stroke labelled AI next appears, then the canvas glows while the AI draws a mane")
+box=lambda x,y,w,a,b:f'<rect x="{x}" y="{y}" width="{w}" height="66"/><text class="b" x="{x+14}" y="{y+28}">{a}</text><text x="{x+14}" y="{y+49}">{b}</text>'
+tip=lambda x,y,r,c="":f'<path class="tip {c}" d="M0 0l-9 -4.5v9z" transform="translate({x} {y}) rotate({r})"/>'
+flow='<svg class="boards" viewBox="0 0 1000 326" role="img" aria-label="Diagram: the person draws into a shared history, the AI reads it in three steps and draws back into it, and the person looks and goes back to change one stroke">'
+flow+="".join(f'<path class="ring" d="M0 {y}H1000"/>' for y in (108,216))+"".join(f'<text class="b" x="0" y="{y}">{t}</text>' for y,t in ((59,"You"),(167,"History"),(275,"AI")))
+flow+=box(120,21,230,"Draw a stroke","At the end, or at any step")+box(750,21,230,"Look and judge","Compare the paths")+box(120,129,860,"Shared history","Every stroke, with its author and its time")
+flow+=box(120,237,230,"Interaction controller","When, how much, which layer")+box(435,237,230,"Multimodal model","Reads the change, plans")+box(750,237,230,"Stroke model","Makes editable strokes")
+flow+='<path d="M235 87V120M235 195V228M350 270H426M665 270H741M865 237V204M865 129V96"/>'+tip(235,129,90)+tip(235,237,90)+tip(435,270,0)+tip(750,270,0)+tip(865,195,-90)+tip(865,87,-90)
+flow+='<path class="pow" d="M750 54H359"/>'+tip(350,54,180,"o")+'<text class="hot" x="435" y="42">Go back and change one stroke</text></svg>'
+t=(HERE/"page.html").read_text(encoding="utf-8")
+for k,v in dict(TRACKS=tracks,REFS=refs,PAIRS=pairs,BRANCH=branch,TURN=turn,FLOW=flow).items(): t=t.replace("{{"+k+"}}",v)
+(HERE.parent/"index.html").write_text(t,encoding="utf-8"); print(len(t))

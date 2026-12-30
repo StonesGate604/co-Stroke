@@ -16,7 +16,7 @@ No participant testing has been done yet.
 
 ## Files
 
-- `index.html`, `data.js`, `img/`: the page.
+- `index.html`, `data.js`, `img/`: the page. Its layout follows the portfolio site (zekaiwangstonesgate.com).
 - `studio.html`: a copy of the interface prototype, version 8.
 - `source/`: `page.html` is the template and `build.py` holds the paper lists.
   Run `python case-study/source/build.py` to rebuild `index.html`.
